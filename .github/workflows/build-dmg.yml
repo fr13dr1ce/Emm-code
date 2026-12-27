@@ -1,12 +1,17 @@
 name: Build Real DMG
 
 on:
-  workflow_dispatch: # 讓你可以隨時在網頁上手動按按鈕觸發
+  workflow_dispatch:
 
 jobs:
   build:
-    runs-on: macos-latest # 借用 GitHub 免費的雲端 Mac 主機
+    runs-on: ubuntu-latest # 改用 5 秒極速開機的 Linux 主機
     steps:
+      - name: Install Apple HFS+ & DMG Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq hfsprogs libdmg-hfsplus
+
       - name: Create Nothing.app Skeleton
         run: |
           mkdir -p staging/Nothing.app/Contents/MacOS
@@ -31,7 +36,13 @@ jobs:
 
       - name: Pack into Real UDIF DMG
         run: |
-          hdiutil create -volname "Nothing" -srcfolder staging -ov -format UDZO nothing.dmg
+          dd if=/dev/zero of=raw.img bs=1M count=2
+          mkfs.hfsplus -v "Nothing" raw.img
+          sudo mkdir -p /mnt/dmg
+          sudo mount -o loop raw.img /mnt/dmg
+          sudo cp -r staging/Nothing.app /mnt/dmg/
+          sudo umount /mnt/dmg
+          dmg dmg raw.img nothing.dmg
           ls -lh nothing.dmg
 
       - name: Upload DMG Artifact
