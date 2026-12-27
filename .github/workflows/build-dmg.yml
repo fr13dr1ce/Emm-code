@@ -1,0 +1,41 @@
+name: Build Real DMG
+
+on:
+  workflow_dispatch: # 讓你可以隨時在網頁上手動按按鈕觸發
+
+jobs:
+  build:
+    runs-on: macos-latest # 借用 GitHub 免費的雲端 Mac 主機
+    steps:
+      - name: Create Nothing.app Skeleton
+        run: |
+          mkdir -p staging/Nothing.app/Contents/MacOS
+          cat << 'EOF' > staging/Nothing.app/Contents/Info.plist
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">
+          <plist version="1.0">
+          <dict>
+              <key>CFBundleName</key>
+              <string>Nothing</string>
+              <key>CFBundleIdentifier</key>
+              <string>com.fr13dr1ce.nothing</string>
+              <key>CFBundleShortVersionString</key>
+              <string>1.0.1</string>
+              <key>CFBundlePackageType</key>
+              <string>APPL</string>
+              <key>NSHumanReadableCopyright</key>
+              <string>Copyright © 2026 fr13dr1ce</string>
+          </dict>
+          </plist>
+          EOF
+
+      - name: Pack into Real UDIF DMG
+        run: |
+          hdiutil create -volname "Nothing" -srcfolder staging -ov -format UDZO nothing.dmg
+          ls -lh nothing.dmg
+
+      - name: Upload DMG Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nothing-dmg-v1.0.1
+          path: nothing.dmg
