@@ -4,6 +4,10 @@ Oh, you are reading me!!!
 
 Now I'll tell you these Codes.....
 
+And…… remember to see Release!!!
+
+> [Release](https://github.com/fr13dr1ce/Emm-code/releases)
+
 ### Swift
 ```swift
 print("hello world")
